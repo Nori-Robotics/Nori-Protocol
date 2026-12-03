@@ -18,7 +18,7 @@
     "pose_hz": { "type": "number", "minimum": 0, "maximum": 5 },
     "pose_available": {
       "type": "boolean",
-      "description": "True while the robot is localized on its saved map. Present, with pose_hz, on robots with capability navigation_map."
+      "description": "True when a map_pose arrived from the robot's navigation in the last two seconds, so the robot is localized on its saved map now. Always false while pose_hz is 0: the robot works its pose out only while a client asks for it. Present, with pose_hz, on robots with capability navigation_map."
     },
     "error": { "type": "string" }
   }
