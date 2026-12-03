@@ -190,6 +190,79 @@ def check_recording_compatibility(schemas: dict[str, dict], registry) -> int:
     return failures
 
 
+def check_navigation_compatibility(schemas: dict[str, dict], registry) -> int:
+    """Pin the pre-map requests and the required fields of the map verbs."""
+    rid = "9267f10d-f6d2-497b-9962-b0ba881254f5"
+    gid = "90b234d9-9582-4d5b-9792-7f81080a4dcb"
+    sha = "7f" * 32
+    nav = {"type": "navigation", "request_id": rid}
+    pose = {"x": 1.0, "y": -2.0, "yaw": 0.5, "map_sha256": sha}
+    cases = [
+        ("legacy list", {**nav, "action": "list_waypoints"}, True),
+        ("legacy remember", {**nav, "action": "remember_waypoint", "name": "a"}, True),
+        ("legacy delete", {**nav, "action": "delete_waypoint", "name": "a"}, True),
+        ("legacy start", {**nav, "action": "start", "name": "a", "goal_id": gid}, True),
+        ("legacy cancel", {**nav, "action": "cancel"}, True),
+        ("get_map", {**nav, "action": "get_map"}, True),
+        ("remember_waypoint_at", {**nav, "action": "remember_waypoint_at",
+                                  "name": "a", **pose}, True),
+        ("remember_waypoint_at without yaw", {**nav, "action": "remember_waypoint_at",
+                                              "name": "a", "x": 1.0, "y": 2.0,
+                                              "map_sha256": sha}, False),
+        ("remember_waypoint_at without map", {**nav, "action": "remember_waypoint_at",
+                                              "name": "a", "x": 1.0, "y": 2.0,
+                                              "yaw": 0.0}, False),
+        ("move_waypoint without name", {**nav, "action": "move_waypoint", **pose}, False),
+        ("rename_waypoint", {**nav, "action": "rename_waypoint", "name": "a",
+                             "new_name": "b", "map_sha256": sha}, True),
+        ("rename_waypoint without new_name", {**nav, "action": "rename_waypoint",
+                                              "name": "a", "map_sha256": sha}, False),
+        ("start_pose without yaw", {**nav, "action": "start_pose", "x": 1.0, "y": 2.0,
+                                    "map_sha256": sha, "goal_id": gid}, True),
+        ("start_pose without goal_id", {**nav, "action": "start_pose", "x": 1.0,
+                                        "y": 2.0, "map_sha256": sha}, False),
+        ("start_pose without map", {**nav, "action": "start_pose", "x": 1.0, "y": 2.0,
+                                    "goal_id": gid}, False),
+        ("start_pose with a bad map hash", {**nav, "action": "start_pose", "x": 1.0,
+                                            "y": 2.0, "map_sha256": "abc",
+                                            "goal_id": gid}, False),
+        ("pose as a string", {**nav, "action": "start_pose", "x": "1", "y": 2.0,
+                              "map_sha256": sha, "goal_id": gid}, False),
+        ("pre-map waypoint item", {"type": "navigation_status", "ok": True,
+                                   "state": "idle", "active": False,
+                                   "waypoints": [{"name": "a", "saved_at_unix": 1.0}]},
+         True),
+        ("map chunk 0 without its size", {"type": "navigation_map", "request_id": rid,
+                                          "map_sha256": sha, "i": 0, "n": 1,
+                                          "data": "AAAA"}, False),
+        ("later map chunk bare", {"type": "navigation_map", "request_id": rid,
+                                  "map_sha256": sha, "i": 1, "n": 2,
+                                  "data": "AAAA"}, True),
+        ("map chunk too large", {"type": "navigation_map", "request_id": rid,
+                                 "map_sha256": sha, "i": 1, "n": 2,
+                                 "data": "A" * 644}, False),
+        ("legacy sensor status", {"type": "sensor_stream_status", "request_id": rid,
+                                  "ok": True, "lidar_hz": 0, "imu_hz": 0,
+                                  "lidar_max_points": 360, "lidar_available": False,
+                                  "imu_available": False}, True),
+        ("pose_hz above the cap", {"type": "sensor_stream", "request_id": rid,
+                                   "action": "configure", "pose_hz": 6}, False),
+    ]
+    validators = {
+        name: validator_for(schemas[f"session/{name}"], registry)
+        for name in ("navigation", "navigation_status", "navigation_map",
+                     "sensor_stream", "sensor_stream_status")
+    }
+    failures = 0
+    for label, message, expected in cases:
+        if validators[message["type"]].is_valid(message) != expected:
+            print(f"FAIL navigation compatibility: {label} should "
+                  f"{'validate' if expected else 'be rejected'}")
+            failures += 1
+    print(f"{len(cases)} navigation compatibility cases, {failures} failure(s)")
+    return failures
+
+
 def main() -> int:
     expected_version = int((ROOT / "VERSION").read_text().strip())
 
@@ -254,6 +327,7 @@ def main() -> int:
 
     failures += check_schema_rules(schemas, fixtures)
     failures += check_recording_compatibility(schemas, registry)
+    failures += check_navigation_compatibility(schemas, registry)
 
     print(
         f"\n{len(fixtures)} fixtures, {len(schemas)} schemas, "

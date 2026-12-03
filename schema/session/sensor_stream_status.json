@@ -15,6 +15,11 @@
     "lidar_max_points": { "type": "integer", "minimum": 16, "maximum": 1440 },
     "lidar_available": { "type": "boolean" },
     "imu_available": { "type": "boolean" },
+    "pose_hz": { "type": "number", "minimum": 0, "maximum": 5 },
+    "pose_available": {
+      "type": "boolean",
+      "description": "True while the robot is localized on its saved map. Present, with pose_hz, on robots with capability navigation_map."
+    },
     "error": { "type": "string" }
   }
 }

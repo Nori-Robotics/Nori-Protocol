@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nori.dev/protocol/session/map_pose.json",
+  "title": "map_pose",
+  "description": "Robot -> client. The robot's pose on its active saved map, at the rate set by sensor_stream pose_hz (capability navigation_map). Sent only while the robot is localized on that map: nothing arrives while navigation is not running or while the robot is building a new map, and a client shows its last pose as stale after a few seconds of silence. x and y are metres and yaw radians in the saved map's frame, as in navigation.",
+  "type": "object",
+  "required": ["type", "stamp", "map_sha256", "x", "y", "yaw"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "map_pose" },
+    "stamp": {
+      "type": "object",
+      "required": ["sec", "nanosec"],
+      "additionalProperties": false,
+      "properties": {
+        "sec": { "type": "integer", "minimum": 0 },
+        "nanosec": { "type": "integer", "minimum": 0, "maximum": 999999999 }
+      }
+    },
+    "map_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "x": { "type": "number" },
+    "y": { "type": "number" },
+    "yaw": { "type": "number" }
+  }
+}

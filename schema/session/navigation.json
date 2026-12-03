@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://nori.dev/protocol/session/navigation.json",
   "title": "navigation",
-  "description": "Client -> robot. Correlated named-waypoint navigation operations. Every request_id is idempotent for the lifetime of the robot session: retrying the same request_id must return the same result and must never start a second physical goal. A start request is explicit authorization to move; conversational or UI confirmation belongs in the client. The robot remains responsible for session authorization, localization, active-map matching, Nav2 readiness and E-stop enforcement.",
+  "description": "Client -> robot. Correlated navigation operations on the robot's active saved map: named waypoints, and with capability `navigation_map` the map image and waypoint edits by pose, and with capability `navigation_goal_pose` a trip to a point. Coordinates are metres and radians in the saved map's frame (x to the right and y up on the map image, yaw counter-clockwise from +x). The robot validates every pose against its saved map: it may move one a short distance to keep clear of obstacles (the reply carries the pose it used) or refuse it. Every request_id is idempotent for the lifetime of the robot session: retrying the same request_id must return the same result and must never start a second physical goal. A start or start_pose request is explicit authorization to move; conversational or UI confirmation belongs in the client. The robot remains responsible for session authorization, localization, active-map matching, Nav2 readiness and E-stop enforcement.",
   "type": "object",
   "required": ["type", "request_id", "action"],
   "additionalProperties": false,
@@ -20,33 +20,85 @@
         "delete_waypoint",
         "start",
         "cancel",
-        "status"
+        "status",
+        "get_map",
+        "remember_waypoint_at",
+        "move_waypoint",
+        "rename_waypoint",
+        "start_pose"
       ]
     },
     "name": {
       "type": "string",
       "minLength": 1,
       "maxLength": 100,
-      "description": "Named waypoint on the robot's active saved map. Required by remember_waypoint, delete_waypoint and start."
+      "description": "Named waypoint on the robot's active saved map. Required by remember_waypoint, delete_waypoint, start, remember_waypoint_at, move_waypoint and rename_waypoint."
+    },
+    "new_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Required by rename_waypoint. Refused when another waypoint on the map already has it."
+    },
+    "x": { "type": "number", "minimum": -10000, "maximum": 10000 },
+    "y": { "type": "number", "minimum": -10000, "maximum": 10000 },
+    "yaw": {
+      "type": "number",
+      "minimum": -6.2832,
+      "maximum": 6.2832,
+      "description": "Heading in radians. Required by remember_waypoint_at and move_waypoint. Optional on start_pose: without it the robot ends facing along the straight line from where it set off toward the goal."
+    },
+    "map_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Fingerprint of the map the client placed the pose on. Required wherever a pose or an edit is sent; the robot refuses it when that is no longer its active map."
+    },
+    "expected_saved_at_unix": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Optional precondition on delete_waypoint, move_waypoint and rename_waypoint: the saved_at_unix the client last saw for the waypoint. The robot refuses the edit when the waypoint has changed since."
     },
     "goal_id": {
       "type": "string",
       "format": "uuid",
-      "description": "Client-generated goal identity. Required by start; optional on cancel/status to address one goal explicitly."
+      "description": "Client-generated goal identity. Required by start and start_pose; optional on cancel/status to address one goal explicitly."
     }
   },
   "allOf": [
     {
       "if": {
         "properties": {
-          "action": { "enum": ["remember_waypoint", "delete_waypoint", "start"] }
+          "action": {
+            "enum": [
+              "remember_waypoint",
+              "delete_waypoint",
+              "start",
+              "remember_waypoint_at",
+              "move_waypoint",
+              "rename_waypoint"
+            ]
+          }
         }
       },
       "then": { "required": ["name"] }
     },
     {
-      "if": { "properties": { "action": { "const": "start" } } },
+      "if": { "properties": { "action": { "enum": ["start", "start_pose"] } } },
       "then": { "required": ["goal_id"] }
+    },
+    {
+      "if": {
+        "properties": { "action": { "enum": ["remember_waypoint_at", "move_waypoint"] } }
+      },
+      "then": { "required": ["x", "y", "yaw", "map_sha256"] }
+    },
+    {
+      "if": { "properties": { "action": { "const": "rename_waypoint" } } },
+      "then": { "required": ["new_name", "map_sha256"] }
+    },
+    {
+      "if": { "properties": { "action": { "const": "start_pose" } } },
+      "then": { "required": ["x", "y", "map_sha256"] }
     }
   ]
 }

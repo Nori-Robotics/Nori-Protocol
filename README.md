@@ -74,9 +74,11 @@ nowhere, which is where most of the 2026-08 audit divergences were found.
 | C→R | `record` | `schema/session/record.json` | legacy lifecycle plus opt-in A3 review; see recording compatibility below |
 | C→R | `policy_stream` | `schema/session/policy_stream.json` | capability-gated |
 | C→R | `call` | `schema/session/call.json` | capability-gated; two-way audio |
-| C→R | `navigation` | `schema/session/navigation.json` | capability `named_navigation`; correlated map-bound waypoint operations |
+| C→R | `navigation` | `schema/session/navigation.json` | capability `named_navigation`; correlated map-bound waypoint operations. `navigation_map` adds the map and waypoint edits by pose; `navigation_goal_pose` adds a trip to a point |
 | R→C | `navigation_status` | `schema/session/navigation_status.json` | direct replies and unsolicited goal lifecycle snapshots |
-| C→R | `sensor_stream` | `schema/session/sensor_stream.json` | capability `sensor_streams`; opt-in LiDAR/IMU rates and LiDAR point bound |
+| R→C | `navigation_map` | `schema/session/navigation_map.json` | capability `navigation_map`; the active saved map as a PNG in small ordered chunks, in reply to `navigation` `get_map` |
+| C→R | `sensor_stream` | `schema/session/sensor_stream.json` | capability `sensor_streams`; opt-in LiDAR/IMU rates and LiDAR point bound; `pose_hz` with capability `navigation_map` |
+| R→C | `map_pose` | `schema/session/map_pose.json` | the robot's pose on its saved map, only while it is localized on it |
 | R→C | `sensor_stream_status` | `schema/session/sensor_stream_status.json` | correlated effective configuration and current ROS publisher presence |
 | R→C | `lidar_scan` | `schema/session/lidar_scan.json` | sampled filtered `/scan`; invalid ROS values are `null` |
 | R→C | `imu` | `schema/session/imu.json` | `/imu/data` quaternion, SI vectors and covariance arrays |

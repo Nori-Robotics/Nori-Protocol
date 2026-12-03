@@ -1,0 +1,19 @@
+{
+  "type": "navigation_status",
+  "request_id": "0b9b7c1c-6a0a-4b1e-8a55-2f5a1f1c9d02",
+  "ok": true,
+  "state": "idle",
+  "active": false,
+  "name": "sofa",
+  "map_sha256": "7f7061f88844f306ae399be85544c50e68ba6fdf232a16595b5c49d32f706b6f",
+  "replaced": false,
+  "waypoint": {
+    "name": "sofa",
+    "saved_at_unix": 1787860800.0,
+    "x": 2.35,
+    "y": -0.8,
+    "yaw": 1.5708,
+    "source": "placed",
+    "verified": false
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "navigation",
+  "request_id": "e7a1d9f3-8c41-4e5c-b0a2-93b1d6c4e504",
+  "action": "rename_waypoint",
+  "name": "sofa",
+  "new_name": "couch",
+  "map_sha256": "7f7061f88844f306ae399be85544c50e68ba6fdf232a16595b5c49d32f706b6f",
+  "expected_saved_at_unix": 1787860800.0
+}

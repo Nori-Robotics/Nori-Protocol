@@ -1,0 +1,12 @@
+{
+  "type": "sensor_stream_status",
+  "request_id": "b2d4f6a8-0c1e-4a3b-8d5f-7e9a1c3b5d08",
+  "ok": true,
+  "lidar_hz": 0,
+  "imu_hz": 0,
+  "lidar_max_points": 360,
+  "lidar_available": true,
+  "imu_available": true,
+  "pose_hz": 2,
+  "pose_available": true
+}

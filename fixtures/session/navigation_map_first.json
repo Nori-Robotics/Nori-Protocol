@@ -1,0 +1,17 @@
+{
+  "type": "navigation_map",
+  "request_id": "5d0c3c0e-0b7f-4d53-9a0e-1c2f4c8f6a11",
+  "map_sha256": "7f7061f88844f306ae399be85544c50e68ba6fdf232a16595b5c49d32f706b6f",
+  "i": 0,
+  "n": 2,
+  "data": "iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAAAAACRn/EaAAAAFklE",
+  "format": "png",
+  "bytes": 79,
+  "width": 4,
+  "height": 3,
+  "resolution": 0.05,
+  "origin": {
+    "x": -0.1,
+    "y": -0.05
+  }
+}
