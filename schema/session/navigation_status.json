@@ -30,7 +30,11 @@
       "type": "string",
       "description": "The waypoint a request or trip is about. Empty or absent for a trip started with start_pose."
     },
-    "map_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "map_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Fingerprint of the robot's ACTIVE saved map, on every status, also before any trip. Absent only when the robot has no readable map. Poses a client sends must name it."
+    },
     "distance_remaining_m": { "type": "number", "minimum": 0 },
     "estimated_time_remaining_s": { "type": "number", "minimum": 0 },
     "number_of_recoveries": { "type": "integer", "minimum": 0 },
