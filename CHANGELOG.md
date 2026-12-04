@@ -9,6 +9,34 @@ or **breaking** (bumps `VERSION` and must break every consumer's CI).
 This file exists because "when did this field appear, and which robots have it?"
 turned out to be the question that costs the most to answer after the fact.
 
+## 2026-12-03 — saved map, waypoint poses and goals by point (additive)
+
+- Capability `navigation_map`: `navigation` gains `get_map`, answered by
+  `navigation_map` frames carrying the active saved map as a PNG in ordered
+  chunks of under 1,000 bytes each, plus its size, resolution and origin. The
+  image has three values (occupied, free, unknown) and a defined orientation;
+  see the schema.
+- With the same capability, waypoints in `navigation_status` carry their pose
+  (`x`, `y`, `yaw`), `source` and `verified`, and `navigation` gains
+  `remember_waypoint_at`, `move_waypoint` and `rename_waypoint`. Edits name the
+  map they were made on (`map_sha256`) and may carry `expected_saved_at_unix`,
+  which `delete_waypoint` now also accepts. Their reply carries the stored
+  `waypoint`.
+- Capability `navigation_goal_pose`: `navigation` gains `start_pose`, a trip to
+  a point on the saved map with an optional heading. It is the same trip as a
+  named `start` in every other respect. `navigation_status` gains `goal_pose`.
+- This replaces the earlier rule that clients never send coordinates. The robot
+  moves only on an explicit `start` or `start_pose`, and validates every pose
+  against its saved map: it keeps the pose, moves it a short distance to keep
+  clear of obstacles and says so, or refuses it.
+- `sensor_stream` gains `pose_hz` (up to 5 Hz) and `sensor_stream_status` gains
+  `pose_hz` and `pose_available`. New `map_pose` frame: the robot's pose on its
+  saved map, sent only while it is localized on it.
+- `navigation_status.state` gains `preparing`, which A3 robots already send
+  between accepting a trip and starting to move.
+- Clients that predate this ignore the new capabilities and are unaffected. No
+  protocol version bump.
+
 ## 2026-11-24 — `action_id` on jog frames labels recorded command markers (additive)
 
 - No new field. An `action_id` on a jog-only `control` frame was already valid

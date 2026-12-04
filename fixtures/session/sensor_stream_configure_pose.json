@@ -1,0 +1,6 @@
+{
+  "type": "sensor_stream",
+  "request_id": "b2d4f6a8-0c1e-4a3b-8d5f-7e9a1c3b5d08",
+  "action": "configure",
+  "pose_hz": 2
+}

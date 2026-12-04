@@ -54,6 +54,8 @@ current models and a client has no other way to discover them:
 | `pose_targets` — absolute Cartesian pose targets, solved on-robot (`control.pose`) | **no** | **yes** — finalized; the robot's gateway advertises and serves it whenever its motion stack is up (hardware-verified through the full lifecycle). Still gate on the capability: a robot without it drops the frame in silence |
 | `named_navigation` — map-bound named waypoint operations | **no** | **yes** when the navigation manager is available |
 | `sensor_streams` — opt-in filtered LiDAR and IMU session frames | **no** | **yes**; publisher presence is reported separately in `sensor_stream_status` |
+| `navigation_map` — the saved map image, waypoint poses and edits by pose, and the map-pose stream | **no** | **yes** when the navigation manager supports it |
+| `navigation_goal_pose` — a trip to a point on the saved map (`navigation` `start_pose`) | **no** | **yes** when the navigation manager supports it |
 
 Unknown entries MUST be ignored rather than treated as errors, so a newer robot
 can advertise capabilities this client has never heard of.

@@ -1,0 +1,7 @@
+{
+  "type": "navigation",
+  "request_id": "3f2b6d1a-5e7c-4a9b-8d0f-6c1e2a3b4c05",
+  "action": "delete_waypoint",
+  "name": "couch",
+  "expected_saved_at_unix": 1787860900.0
+}

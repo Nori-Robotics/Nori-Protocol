@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nori.dev/protocol/session/navigation_map.json",
+  "title": "navigation_map",
+  "description": "Robot -> client. One chunk of the robot's active saved map, in reply to navigation get_map (capability navigation_map). A reply is n frames, i = 0..n-1 in order, all carrying the request's request_id; a refusal is a single navigation_status instead. Concatenating every `data` gives the base64 of a PNG. The image is 8-bit greyscale with exactly three values: 0 occupied, 255 free, 128 unknown. Row 0 is the top of the map (largest y); `origin` is the map-frame position of the image's bottom-left corner, so pixel (column, row) covers x = origin.x + column * resolution and y = origin.y + (height - 1 - row) * resolution, each plus up to one resolution. Chunks are small so the map never holds up other frames on the shared channel. The channel is reliable and ordered: a client that sees no chunk for a few seconds requests the map again under a new request_id. Clients cache the image by map_sha256, which every navigation_status also carries.",
+  "type": "object",
+  "required": ["type", "request_id", "map_sha256", "i", "n", "data"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "navigation_map" },
+    "request_id": { "type": "string", "format": "uuid" },
+    "map_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "i": { "type": "integer", "minimum": 0, "maximum": 4095 },
+    "n": { "type": "integer", "minimum": 1, "maximum": 4096 },
+    "data": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 640,
+      "pattern": "^[A-Za-z0-9+/]+={0,2}$",
+      "description": "Base64 slice. Bounded so a whole frame stays under 1,000 bytes."
+    },
+    "format": { "const": "png" },
+    "bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Length of the decoded PNG."
+    },
+    "width": { "type": "integer", "minimum": 1, "maximum": 8192 },
+    "height": { "type": "integer", "minimum": 1, "maximum": 8192 },
+    "resolution": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Metres per pixel."
+    },
+    "origin": {
+      "type": "object",
+      "required": ["x", "y"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "i": { "const": 0 } } },
+      "then": {
+        "required": ["format", "bytes", "width", "height", "resolution", "origin"]
+      }
+    }
+  ]
+}

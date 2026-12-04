@@ -1,0 +1,11 @@
+{
+  "type": "navigation",
+  "request_id": "c1b7e2a4-2f0d-4c0b-9a57-7a3f5e7d1b03",
+  "action": "move_waypoint",
+  "name": "sofa",
+  "x": 2.5,
+  "y": -0.75,
+  "yaw": 0.0,
+  "map_sha256": "7f7061f88844f306ae399be85544c50e68ba6fdf232a16595b5c49d32f706b6f",
+  "expected_saved_at_unix": 1787860800.0
+}

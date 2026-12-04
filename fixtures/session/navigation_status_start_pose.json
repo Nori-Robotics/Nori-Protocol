@@ -1,0 +1,16 @@
+{
+  "type": "navigation_status",
+  "request_id": "a4c8e0b2-1d3f-4b5a-9c7e-0f1a2b3c4d06",
+  "goal_id": "6b1d9f0e-3a5c-4e7b-8d2f-4c6e8a0b2d07",
+  "ok": true,
+  "state": "preparing",
+  "active": true,
+  "name": "",
+  "map_sha256": "7f7061f88844f306ae399be85544c50e68ba6fdf232a16595b5c49d32f706b6f",
+  "goal_pose": {
+    "x": 1.2,
+    "y": 0.45,
+    "yaw": 0.32
+  },
+  "error": "adjusted: moved 0.05 m to keep clear of an obstacle"
+}

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://nori.dev/protocol/session/navigation_status.json",
   "title": "navigation_status",
-  "description": "Robot -> client. Correlated reply to a navigation request or an unsolicited lifecycle/feedback snapshot. Snapshots are self-contained and keyed by goal_id, so clients tolerate loss, duplication and reordering. request_id is present on direct replies and absent on unsolicited updates.",
+  "description": "Robot -> client. Correlated reply to a navigation request or an unsolicited lifecycle/feedback snapshot. `preparing` means the robot accepted a trip and is starting navigation or finding itself on the map before it moves. With capability navigation_map, waypoints carry their pose (x, y, yaw in the saved map's frame), source and verified. Snapshots are self-contained and keyed by goal_id, so clients tolerate loss, duplication and reordering. request_id is present on direct replies and absent on unsolicited updates.",
   "type": "object",
   "required": ["type", "ok", "state", "active"],
   "additionalProperties": false,
@@ -14,6 +14,7 @@
     "state": {
       "enum": [
         "idle",
+        "preparing",
         "starting",
         "navigating",
         "canceling",
@@ -25,8 +26,15 @@
       ]
     },
     "active": { "type": "boolean" },
-    "name": { "type": "string" },
-    "map_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "name": {
+      "type": "string",
+      "description": "The waypoint a request or trip is about. Empty or absent for a trip started with start_pose."
+    },
+    "map_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Fingerprint of the robot's ACTIVE saved map, on every status, also before any trip. Absent only when the robot has no readable map. Poses a client sends must name it."
+    },
     "distance_remaining_m": { "type": "number", "minimum": 0 },
     "estimated_time_remaining_s": { "type": "number", "minimum": 0 },
     "number_of_recoveries": { "type": "integer", "minimum": 0 },
@@ -34,15 +42,44 @@
     "error": { "type": "string" },
     "replaced": { "type": "boolean" },
     "deleted": { "type": "boolean" },
+    "goal_pose": {
+      "type": "object",
+      "description": "Where the current or last trip is headed, in the saved map's frame, after the robot placed it. Present with capability navigation_map, for trips by name and by point.",
+      "required": ["x", "y", "yaw"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "yaw": { "type": "number" }
+      }
+    },
+    "waypoint": {
+      "$ref": "#/$defs/waypoint",
+      "description": "The waypoint as stored after remember_waypoint_at, move_waypoint or rename_waypoint. Its pose can differ slightly from the one requested when the robot moved it clear of an obstacle; `error` then starts with `adjusted: `."
+    },
     "waypoints": {
       "type": "array",
-      "items": {
-        "type": "object",
-        "required": ["name", "saved_at_unix"],
-        "additionalProperties": false,
-        "properties": {
-          "name": { "type": "string", "minLength": 1 },
-          "saved_at_unix": { "type": "number", "minimum": 0 }
+      "items": { "$ref": "#/$defs/waypoint" }
+    }
+  },
+  "$defs": {
+    "waypoint": {
+      "type": "object",
+      "required": ["name", "saved_at_unix"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "saved_at_unix": { "type": "number", "minimum": 0 },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "yaw": { "type": "number" },
+        "source": {
+          "type": "string",
+          "description": "How the pose was captured. Known values: driven (the robot stood there), exploration (labelled while mapping), placed (set on the map by a client). Treat an unknown value as opaque."
+        },
+        "verified": {
+          "type": "boolean",
+          "description": "True once the robot has reached this waypoint on the saved map."
         }
       }
     }
