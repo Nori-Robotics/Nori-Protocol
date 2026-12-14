@@ -48,11 +48,13 @@ is required rather than optional.
 |---|---|---|
 | C→D | `hello` | `schema/daemon/hello.json` |
 | C→D | `control` (bundles `jog` / `action` / `reset` / `clutch`) | `schema/daemon/control.json` |
-| C→D | `command` (`estop` / `reset_latch`) | `schema/daemon/command.json` |
+| C→D | `command` (`estop` / `reset_latch` / `arm` / `disarm`) | `schema/daemon/command.json` — `arm` / `disarm` on the A3 gateway |
+| C→D | `link` | `schema/daemon/link.json` — forwarded to the daemon, not intercepted |
 | C→D | `bye` | `{"type":"bye"}` — no fields, no schema needed |
 | D→C | `ack` | `schema/daemon/ack.json` |
 | D→C | `telemetry` | `schema/daemon/telemetry.json` |
 | D→C | `error` | `schema/daemon/error.json` |
+| D→C | `action_status` | `schema/daemon/action_status.json` — progress and outcome of a `control.action_id` |
 | D→C | `alert` | `schema/daemon/alert.json` — idempotent operator-alert state keyed by `code`; A3 gateway emits it today, a daemon may |
 
 ### Proposed (additive, no version bump — not yet emitted by any robot)
@@ -76,6 +78,10 @@ nowhere, which is where most of the 2026-08 audit divergences were found.
 | C→R | `call` | `schema/session/call.json` | capability-gated; two-way audio |
 | C→R | `navigation` | `schema/session/navigation.json` | capability `named_navigation`; correlated map-bound waypoint operations. `navigation_map` adds the map and waypoint edits by pose; `navigation_goal_pose` adds a trip to a point |
 | R→C | `navigation_status` | `schema/session/navigation_status.json` | direct replies and unsolicited goal lifecycle snapshots |
+| C→R | `play_sound` | `schema/session/play_sound.json` | capability `play_sound`; play a sound-library clip on the robot speaker from a presigned link |
+| R→C | `sound_status` | `schema/session/sound_status.json` | the single reply to `play_sound`, sent when the clip finishes, is preempted or is refused |
+| C→R/R→C | `frame` | `schema/session/frame.json` | one full-resolution camera still, base64 JPEG in ordered chunks; request and reply share the type |
+| C→R/R→C | `camera_calibration` | `schema/session/camera_calibration.json` | each camera's intrinsics file, read-only; request and reply share the type |
 | R→C | `navigation_map` | `schema/session/navigation_map.json` | capability `navigation_map`; the active saved map as a PNG in small ordered chunks, in reply to `navigation` `get_map` |
 | C→R | `sensor_stream` | `schema/session/sensor_stream.json` | capability `sensor_streams`; opt-in LiDAR/IMU rates and LiDAR point bound; `pose_hz` with capability `navigation_map` |
 | R→C | `map_pose` | `schema/session/map_pose.json` | the robot's pose on its saved map, only while it is localized on it |

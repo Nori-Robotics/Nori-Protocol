@@ -1,0 +1,8 @@
+{
+  "type": "daemon_status",
+  "state": "online",
+  "arm_requested": true,
+  "armed": false,
+  "activation": "arming",
+  "activation_detail": "waiting for joint feedback: left_wrist_roll_joint is not answering"
+}

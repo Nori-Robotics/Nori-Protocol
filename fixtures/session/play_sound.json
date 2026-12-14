@@ -1,0 +1,7 @@
+{
+  "type": "play_sound",
+  "request_id": "6f1c2b0e-3d4a-4c5b-9e8f-7a6b5c4d3e2f",
+  "url": "https://nori-job-artifacts-test-553490164170-us-east-2-an.s3.us-east-2.amazonaws.com/sounds/c0ffee00/5f2e9a1c/clip.wav?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=300&X-Amz-Signature=0123abcd",
+  "sound_id": "5f2e9a1c",
+  "gain": 0.8
+}

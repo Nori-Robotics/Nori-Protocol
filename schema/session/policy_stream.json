@@ -30,6 +30,10 @@
     "target": {
       "type": "string",
       "description": "Destination address for `dest`, when it is not implied by the session."
+    },
+    "token": {
+      "type": "string",
+      "description": "Meaningful on start. Sink authentication (pentest V10): the robot is meant to echo it in the stream preamble so the sink can reject a stream it did not ask for. Sent by the TS SDK; NO robot verifies or echoes it yet, so a sink must not rely on it. Travels over the authenticated data channel."
     }
   }
 }
