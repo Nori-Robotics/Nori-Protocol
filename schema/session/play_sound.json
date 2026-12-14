@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nori.dev/protocol/session/play_sound.json",
+  "title": "play_sound",
+  "description": "Client -> robot. Capability play_sound. Plays one clip from the operator's sound library out of the robot speaker. Requires an authorized private session (the same authority as navigation); otherwise the reply is ok:false. The client first gets a short-lived presigned download link from the backend (GET /sounds/{id}/url) and passes it here; the robot downloads and plays it, so the link must still be valid when it arrives. Robots accept only https links to the backend's sounds bucket under /sounds/, refuse redirects, and play the backend's normalised WAV only; clips are capped at 8 MB and 30 s. Exactly one clip plays at a time: a new play_sound preempts the clip playing, whose reply then has ok:false and error \"preempted\". The single sound_status reply arrives when the clip FINISHES (or is refused or fails), not when it starts, so wait at least the clip length plus the download. Retry with the SAME request_id: a retry while the clip plays is ignored, and after it ends the robot re-sends the cached reply (the last 256 per connection) instead of playing again. A frame without a valid UUID request_id is ignored.",
+  "type": "object",
+  "required": [
+    "type",
+    "request_id",
+    "url"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "const": "play_sound"
+    },
+    "request_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Client-generated idempotency and response-correlation key, echoed in sound_status."
+    },
+    "url": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^https://",
+      "description": "Presigned https download link for the clip, from the backend's GET /sounds/{id}/url (not original=true: the robot plays only the normalised WAV)."
+    },
+    "sound_id": {
+      "type": "string",
+      "description": "The sound library ID, for the robot's log only; the robot does not look it up."
+    },
+    "gain": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 1,
+      "description": "Output level, 0 to 1 (1 = the clip's normalised loudness). Values outside are clamped by the robot; the robot's own speaker volume still applies on top."
+    }
+  }
+}

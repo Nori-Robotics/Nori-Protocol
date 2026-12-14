@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nori.dev/protocol/session/sound_status.json",
+  "title": "sound_status",
+  "description": "Robot -> client. The one reply to a play_sound, sent when the clip finished, was preempted, or was refused/failed. ok:true means the whole clip played. On ok:false, error says why in plain words: for example \"preempted\", \"sound playback requires an authorized private session\", \"sound playback is unavailable\", \"no speaker is listening (ReSpeaker playback not running)\", a download refusal (host, path, size, redirect) or a decode failure. Clients should show error rather than match on its text.",
+  "type": "object",
+  "required": [
+    "type",
+    "request_id",
+    "ok"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "const": "sound_status"
+    },
+    "request_id": {
+      "type": "string",
+      "description": "The play_sound request_id this answers."
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "error": {
+      "type": "string",
+      "description": "Empty when ok."
+    },
+    "duration_s": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Seconds of audio actually played (0 when nothing played; less than the clip when preempted)."
+    }
+  }
+}

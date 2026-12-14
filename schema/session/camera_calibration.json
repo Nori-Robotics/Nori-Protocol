@@ -1,0 +1,275 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nori.dev/protocol/session/camera_calibration.json",
+  "title": "camera_calibration",
+  "description": "Both directions, one type. Client -> robot: {type, request_id} asks which intrinsics file each camera on this robot uses and what is in it. Robot -> client: ok:true with `cameras` (one record per role) and where the camera configuration came from, or ok:false with `error`. Read-only: nothing on the robot changes. The files are read fresh for a new request_id (a recalibration needs no restart); a re-send of the same request_id after loss gets the same answer (the robot keeps its last 8). No capability: an A3 gateway always answers. A request without request_id is ignored.",
+  "type": "object",
+  "required": [
+    "type",
+    "request_id"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "camera": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false,
+      "description": "One camera's intrinsics. status ok: the file exists and parses (size, camera_matrix, distortion, the file's sha256 / mtime_ns / bytes, plus the calibration tool's blocks when present). missing: no calibration file configured, or none at that path. invalid: a file exists but is unusable -- do NOT treat it as 'no file'.",
+      "properties": {
+        "status": {
+          "enum": [
+            "ok",
+            "missing",
+            "invalid"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "description": "The file the camera driver loads for this role."
+        },
+        "reason": {
+          "type": "string",
+          "description": "missing / invalid: why, for display."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "mtime_ns": {
+          "type": "integer"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "image_width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "image_height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "camera_matrix": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 9,
+          "maxItems": 9,
+          "description": "K, row-major 3x3."
+        },
+        "distortion_model": {
+          "type": "string",
+          "description": "e.g. \"plumb_bob\" (the default when the file names none)."
+        },
+        "distortion_coefficients": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1
+        },
+        "camera_name": {
+          "type": "string"
+        },
+        "frame_id": {
+          "type": "string"
+        },
+        "robot": {
+          "type": "string",
+          "description": "Older files name the unit they came from."
+        },
+        "calibration_status": {
+          "type": "string",
+          "description": "The calibration tool's own status for the file."
+        },
+        "identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "robot_serial": {
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "calibrated_at": {
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "method": {
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "tool": {
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "tool_version": {
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "checksum": {
+              "type": [
+                "string",
+                "number"
+              ]
+            }
+          }
+        },
+        "quality": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fit_rmse_px": {
+              "type": "number"
+            },
+            "validation_rmse_px": {
+              "type": "number"
+            }
+          }
+        },
+        "metric_accuracy_verified": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "ok"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "path",
+              "sha256",
+              "mtime_ns",
+              "bytes",
+              "image_width",
+              "image_height",
+              "camera_matrix",
+              "distortion_model",
+              "distortion_coefficients"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "missing",
+                  "invalid"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "properties": {
+    "type": {
+      "const": "camera_calibration"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "error": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "config": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The camera configuration file the camera launch uses; null when none was found."
+    },
+    "config_source": {
+      "enum": [
+        "user",
+        "package",
+        "none"
+      ],
+      "description": "user: the robot-local override; package: the shipped default; none: neither, so convention paths were used."
+    },
+    "config_error": {
+      "type": "string",
+      "description": "Why the convention paths were used, when the configuration was missing or unreadable."
+    },
+    "host": {
+      "type": "string",
+      "description": "The robot's hostname."
+    },
+    "cameras": {
+      "type": "object",
+      "description": "Keyed by camera role: front, overhead, left_wrist, right_wrist.",
+      "additionalProperties": {
+        "$ref": "#/$defs/camera"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "config",
+          "config_source",
+          "cameras",
+          "host"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "error"
+        ]
+      }
+    }
+  ]
+}

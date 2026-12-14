@@ -1,0 +1,13 @@
+{
+  "type": "frame",
+  "request_id": "3b0e7c5a-1d2f-4e6a-8b9c-0d1e2f3a4b5c",
+  "camera": "front",
+  "ok": true,
+  "i": 0,
+  "n": 12,
+  "bytes": 71234,
+  "data": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/",
+  "stamp_ns": 1796771200123456789,
+  "received_ns": 1796771200130000000,
+  "served_ns": 1796771200250000000
+}

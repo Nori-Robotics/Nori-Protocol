@@ -92,9 +92,13 @@ def build_registry(schemas: dict[str, dict]):
 
 
 def validator_for(schema: dict, registry) -> Draft202012Validator:
+    # Formats are assertions here, not annotations: without the checker
+    # `format: uuid` accepts any string, while the gateway silently drops a
+    # request whose id is not a UUID.
+    checker = Draft202012Validator.FORMAT_CHECKER
     if registry is None:
-        return Draft202012Validator(schema)
-    return Draft202012Validator(schema, registry=registry)
+        return Draft202012Validator(schema, format_checker=checker)
+    return Draft202012Validator(schema, registry=registry, format_checker=checker)
 
 
 def check_schema_rules(schemas: dict[str, dict], fixtures: list[Path]) -> int:

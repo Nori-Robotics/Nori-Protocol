@@ -9,6 +9,40 @@ or **breaking** (bumps `VERSION` and must break every consumer's CI).
 This file exists because "when did this field appear, and which robots have it?"
 turned out to be the question that costs the most to answer after the fact.
 
+## 2026-12-14 — spec catches up with the A3 gateway and the SDKs (additive)
+
+A review of the spec against the gateway and both SDKs found messages and
+fields that robots and clients have used for weeks without a schema. None of
+this changes behaviour; it specifies what is already on the wire.
+
+- `command` gains `arm` / `disarm` (flag or `name` form; A3 gateway). The robot
+  answers with `daemon_status.armed`, or an `error` `arm_feedback_incomplete`
+  when the arm is refused (now a listed error code).
+- `daemon_status` gains `armed`, `arm_requested`, `activation`,
+  `activation_detail`, `estop` (`"hardware"`) and `estop_detail`; `reason` lists
+  `motion_disabled`.
+- New `frame` (one camera still as base64 JPEG chunks, re-requestable by index)
+  and `camera_calibration` (each camera's intrinsics file, read-only). Request
+  and reply share the type.
+- `policy_stream` allows `token` (sink authentication; no robot checks it yet).
+- `validate.py` now checks `format` (so a non-UUID `request_id` fails, as it
+  does on the robot). The README table lists `link` and `action_status`.
+
+## 2026-12-14 — play a sound clip on the robot speaker (additive)
+
+- Capability `play_sound`: a new session verb `play_sound` carries a presigned
+  download link for a clip in the operator's sound library (from the backend's
+  `GET /sounds/{id}/url`), an optional `sound_id` and a `gain` from 0 to 1. It
+  needs an authorized private session, like navigation.
+- The robot answers with one `sound_status` when the clip finishes, is
+  preempted by a newer `play_sound`, or is refused: `ok`, `error` and
+  `duration_s` played. Retries reuse the `request_id`; a finished request
+  replays its cached reply instead of playing again.
+- Robots accept only https links to the backend's sounds bucket under
+  `/sounds/`, play only its normalised WAV, and cap clips at 8 MB and 30 s.
+- In production on the A3 gateway (nori_ws, Soundboard Phase 2) and the
+  NoriLeLab SDK `playSound()` since 2026-12-10; specified here afterwards.
+
 ## 2026-12-03 — saved map, waypoint poses and goals by point (additive)
 
 - Capability `navigation_map`: `navigation` gains `get_map`, answered by

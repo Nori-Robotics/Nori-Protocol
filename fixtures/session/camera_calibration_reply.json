@@ -1,0 +1,70 @@
+{
+  "type": "camera_calibration",
+  "request_id": "3b0e7c5a-1d2f-4e6a-8b9c-0d1e2f3a4b5c",
+  "ok": true,
+  "config": "/home/dev/.config/nori/cameras.yaml",
+  "config_source": "user",
+  "host": "NORI-A3-0003",
+  "cameras": {
+    "front": {
+      "path": "/home/dev/.config/nori/cameras/front.yaml",
+      "status": "ok",
+      "sha256": "9f2c1e0b7d6a5c4b3a291807f6e5d4c3b2a1908f7e6d5c4b3a2918076f5e4d3c",
+      "mtime_ns": 1796500000000000000,
+      "bytes": 2875,
+      "image_width": 1280,
+      "image_height": 720,
+      "camera_matrix": [
+        688.6,
+        0,
+        640.2,
+        0,
+        687.9,
+        361.5,
+        0,
+        0,
+        1
+      ],
+      "distortion_model": "plumb_bob",
+      "distortion_coefficients": [
+        -0.495,
+        0.21,
+        0.0004,
+        -0.0002,
+        -0.04
+      ],
+      "camera_name": "front",
+      "frame_id": "front_camera_optical_frame",
+      "calibration_status": "applied",
+      "identity": {
+        "robot_serial": "NORI-A3-0003",
+        "calibrated_at": "2026-11-23T15:02:11Z",
+        "method": "checkerboard",
+        "tool": "nori-camera-calibrate",
+        "tool_version": "1.2"
+      },
+      "quality": {
+        "fit_rmse_px": 0.31,
+        "validation_rmse_px": 0.42
+      },
+      "metric_accuracy_verified": false
+    },
+    "overhead": {
+      "path": "/home/dev/.config/nori/cameras/overhead.yaml",
+      "status": "missing",
+      "reason": "no file at the configured path"
+    },
+    "left_wrist": {
+      "path": "/home/dev/.config/nori/cameras/left_wrist.yaml",
+      "status": "invalid",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "mtime_ns": 1796400000000000000,
+      "bytes": 12,
+      "reason": "malformed: KeyError: 'image_width'"
+    },
+    "right_wrist": {
+      "status": "missing",
+      "reason": "no calibration_file in the camera configuration"
+    }
+  }
+}

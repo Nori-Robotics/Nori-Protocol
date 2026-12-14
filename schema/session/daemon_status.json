@@ -22,11 +22,36 @@
     },
     "reason": {
       "type": "string",
-      "description": "Machine-readable cause when offline. Open set -- treat an unknown value as 'offline for a reason this client does not model', never as an error. A3 sends \"unauthorized\" (motion authority refused) or \"unreachable\" (motion disabled or daemon down). The L2 bridge sends \"connection_lost\" when the daemon closes the socket -- the most common value in practice -- or forwards the daemon's own fatal error code, e.g. \"startup_positions\", \"bus_lost\", \"version_mismatch\"."
+      "description": "Machine-readable cause when offline. Open set -- treat an unknown value as 'offline for a reason this client does not model', never as an error. A3 sends \"unauthorized\" (motion authority refused), \"unreachable\" (daemon down) or \"motion_disabled\" (motion switched off in the robot's configuration: administrative, not a fault, and it will not come back on its own). The L2 bridge sends \"connection_lost\" when the daemon closes the socket -- the most common value in practice -- or forwards the daemon's own fatal error code, e.g. \"startup_positions\", \"bus_lost\", \"version_mismatch\"."
     },
     "detail": {
       "type": "string",
       "description": "Human-readable elaboration. For operators and logs; never parse it."
+    },
+    "armed": {
+      "type": "boolean",
+      "description": "A3, while online, on robots with arming: whether the robot holds motion authority (command arm / disarm). Render this, never your own button state. Reported false during a hardware E-STOP (`estop`), because torque is gone. Absent on robots without arming."
+    },
+    "arm_requested": {
+      "type": "boolean",
+      "description": "A3: whether an operator has asked to arm and not since disarmed, online or offline. True with armed false means arming is still in progress or blocked; see `activation` / `activation_detail`."
+    },
+    "activation": {
+      "type": "string",
+      "description": "A3, while online: the motion stack's activation state. Known: \"arming\", \"active\", \"disarming\", \"inactive\". Open set: show an unknown value as text. Lets a client show 'preparing...' instead of silently absent motors."
+    },
+    "activation_detail": {
+      "type": "string",
+      "description": "A3: why activation is not \"active\" yet, or what blocks arming, in operator words (e.g. a joint that is not answering). Absent while active. For display; never parse it."
+    },
+    "estop": {
+      "const": "hardware",
+      "description": "A3, while online: a hardware E-STOP or a dropped physical component (servo bus, power). `armed` is then false; the operator's next step is release, then arm. Absent when healthy."
+    },
+    "estop_detail": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "A3: the operator-readable reason for `estop`, at most 200 characters."
     },
     "robot_local_mic_muted": {
       "type": "boolean",

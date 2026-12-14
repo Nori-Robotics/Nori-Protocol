@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nori.dev/protocol/session/frame.json",
+  "title": "frame",
+  "description": "Both directions, one type. Client -> robot: ask for one full-resolution still from a camera ({type, request_id, camera}, optionally `want` to re-request only the listed chunk indices after loss). Robot -> client: the JPEG, base64-encoded and split into ordered chunks of at most 8,000 characters, one frame per chunk ({ok: true, i, n, bytes, data, ...}), or a single ok:false with `error` (no frame for that camera, or frames unavailable). The robot keeps the encoded still per request_id (its last 8 requests) so a re-request with `want` after a lost chunk gets the SAME image, never a newer one: reassemble by request_id and i, then base64-decode the joined data. Every chunk carries the three robot-clock times because any chunk may be the one that arrives; served_ns - received_ns is the frame's age on the robot, without knowing the robot's clock offset or the link latency. No capability: an A3 gateway always answers. A request without request_id is ignored.",
+  "type": "object",
+  "required": [
+    "type",
+    "request_id"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "const": "frame"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Client-chosen correlation key; reuse it (with `want`) to re-request lost chunks of the same image."
+    },
+    "camera": {
+      "type": "string",
+      "description": "Camera role, e.g. \"front\", \"overhead\", \"left_wrist\", \"right_wrist\" (see camera_layout). Echoed in every reply."
+    },
+    "want": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "description": "Request only: chunk indices to resend. Out-of-range indices are ignored. Omit for all chunks."
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "error": {
+      "type": "string",
+      "description": "When ok is false."
+    },
+    "i": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "This chunk's index, 0..n-1."
+    },
+    "n": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Number of chunks in the image."
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Size of the decoded JPEG."
+    },
+    "data": {
+      "type": "string",
+      "maxLength": 8000,
+      "description": "Chunk i of the base64-encoded JPEG."
+    },
+    "stamp_ns": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Capture time (robot clock, ns since the epoch); 0 when the camera gave none."
+    },
+    "received_ns": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "When the robot received the image (robot clock); 0 when unknown."
+    },
+    "served_ns": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "When the robot encoded it for this request_id (robot clock)."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "not": {
+          "required": [
+            "ok"
+          ]
+        }
+      },
+      "then": {
+        "required": [
+          "camera"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "camera",
+          "i",
+          "n",
+          "bytes",
+          "data",
+          "stamp_ns",
+          "received_ns",
+          "served_ns"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "error"
+        ]
+      }
+    }
+  ]
+}
